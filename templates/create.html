@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Создать пост{% endblock %}
+{% block content %}
+<h1 class="mb-3">Создание нового поста</h1>
+<form method="post">
+    <div class="mb-3"><label class="form-label">Заголовок</label><input type="text" name="title" class="form-control" value="{{ request.form.get('title') }}" required></div>
+    <div class="mb-3"><label class="form-label">Содержание</label><textarea name="content" class="form-control" rows="4" required>{{ request.form.get('content') }}</textarea></div>
+    <div class="row mb-3">
+        <div class="col-md-6"><label class="form-label">Категория</label><select name="category_id" class="form-select"><option value="">Без категории</option>{% for cat in categories %}<option value="{{ cat['id'] }}">{{ cat['name'] }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label">Теги (через запятую)</label><input type="text" name="tags" class="form-control" value="{{ request.form.get('tags') }}" placeholder="python, flask, учеба"></div>
+    </div>
+    <button type="submit" class="btn btn-success">Создать</button> <a href="{{ url_for('index') }}" class="btn btn-secondary ms-2">Отмена</a>
+</form>
+{% endblock %}

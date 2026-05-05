@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+    {% if cat_name %}<li class="breadcrumb-item active">{{ cat_name }}</li>{% endif %}
+    {% if active_tag %}<li class="breadcrumb-item active">Тег: {{ active_tag }}</li>{% endif %}
+  </ol>
+</nav>
+
+<h1 class="mb-2">
+    {% if active_tag %}Посты с тегом "{{ active_tag }}"{% elif cat_name %}Категория: "{{ cat_name }}"{% else %}Все посты{% endif %}
+</h1>
+{% if cat_desc %}
+    <p class="text-muted mb-4 fst-italic">{{ cat_desc }}</p>
+{% endif %}
+{% if search_query %}
+    <div class="alert alert-info mb-3">Результаты поиска по запросу: <strong>"{{ search_query }}"</strong></div>
+{% endif %}
+
+{% for post in posts %}
+    <article class="card mb-3">
+        <div class="card-body">
+            <h2 class="card-title"><a href="{{ url_for('post', post_id=post['id']) }}" class="text-decoration-none">{{ post['title'] }}</a></h2>
+            <div class="mb-2">
+                {% if post['category_name'] %}<span class="badge me-1">{{ post['category_name'] }}</span>{% endif %}
+                <small class="text-muted">Дата: {{ post['created'] }}</small>
+            </div>
+            <p class="card-text">{{ post['content'][:120] }}...</p>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('post', post_id=post['id']) }}" class="btn btn-sm btn-outline-secondary">Читать</a>
+                <a href="{{ url_for('edit', id=post['id']) }}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                <a href="{{ url_for('export_single_csv', post_id=post['id']) }}" class="btn btn-sm btn-outline-success">Экспорт</a>
+                <form action="{{ url_for('delete', id=post['id']) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить этот пост?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </article>
+{% else %}
+    <div class="alert alert-success">Постов не найдено. <a href="{{ url_for('create') }}" class="alert-link">Создать первый?</a></div>
+{% endfor %}
+{% endblock %}
